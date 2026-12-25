@@ -1,41 +1,19 @@
 package com.apress.crm.management.repository;
 
 import com.apress.crm.management.model.Address;
-import org.springframework.stereotype.Component;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
 
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
-@Component
-public class AddressRepository implements Repository<Address, UUID> {
+@Repository
+public interface AddressRepository extends JpaRepository<Address, UUID> {
 
-    private final Map<UUID, Address> addresses = new ConcurrentHashMap<>();
+    @Query("SELECT a FROM Address a JOIN FETCH a.customer WHERE a.city = :city")
+    List<Address> findByCityWithCustomer(String city);
 
-    @Override
-    public Address save(Address entity) {
-        addresses.put(entity.addressId(), entity);
-        return entity;
-    }
+    List<Address> findByCustomerCustomerId(UUID customerId);
 
-    @Override
-    public Address findById(UUID uuid) {
-        return addresses.get(uuid);
-    }
-
-    @Override
-    public Iterable<Address> findAll() {
-        return this.addresses.values();
-    }
-
-    @Override
-    public void deleteById(UUID uuid) {
-        this.addresses.remove(uuid);
-    }
-
-    public Iterable<Address> findAllByCustomerId(UUID customerId) {
-        return this.addresses.values().stream()
-                .filter(address -> address.customerId().equals(customerId))
-                .toList();
-    }
 }
